@@ -31,7 +31,7 @@ public function store(Request $request)
                 'latitude'       => $request->latitude,
                 'longitude'      => $request->longitude,
                 'police'         => $request->police,
-                'statut'         => 'En cours',
+                'statut'         => 'En attente',
             ]);
 
             // 2. GESTION DES PHOTOS (Correction ici)

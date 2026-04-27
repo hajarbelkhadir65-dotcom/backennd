@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\User;
+use App\Models\Sinistre;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class ClientController extends Controller
 {
@@ -78,5 +80,68 @@ class ClientController extends Controller
     public function index() {
         $clients = User::where('role', 'client')->get();
         return response()->json($clients);
+    }
+
+    /* ==================== ALIAS POUR NOUVELLES ROUTES ==================== */
+
+    public function dashboard()
+    {
+        $userId = Auth::id();
+
+        $stats = [
+            'total'      => Sinistre::where('user_id', $userId)->count(),
+            'en_cours'   => Sinistre::where('user_id', $userId)->where('statut', 'En cours')->count(),
+            'en_attente' => Sinistre::where('user_id', $userId)->where('statut', 'En attente')->count(),
+            'approuves'  => Sinistre::where('user_id', $userId)->where('statut', 'Approuvé')->count(),
+            'clotures'   => Sinistre::where('user_id', $userId)->where('statut', 'Clôturé')->count(),
+        ];
+
+        $recents = Sinistre::where('user_id', $userId)
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return response()->json([
+            'stats'   => $stats,
+            'recents' => $recents
+        ]);
+    }
+
+    public function mySinistres()
+    {
+        $userId = Auth::id();
+        $sinistres = Sinistre::where('user_id', $userId)
+            ->orderBy('created_at', 'desc')
+            ->get();
+        return response()->json($sinistres);
+    }
+
+    public function showSinistre($id)
+    {
+        $sinistre = Sinistre::with('photos')
+            ->where('user_id', Auth::id())
+            ->find($id);
+
+        if (!$sinistre) {
+            return response()->json(['message' => 'Sinistre introuvable'], 404);
+        }
+
+        return response()->json($sinistre);
+    }
+
+    public function downloadPDF($id)
+    {
+        $sinistre = Sinistre::where('user_id', Auth::id())->where('id', $id)->first();
+
+        if (!$sinistre) {
+            return response()->json(['error' => 'Accès non autorisé ou sinistre introuvable'], 404);
+        }
+
+        $pdf = Pdf::loadView('pdf.sinistre', compact('sinistre'));
+        return $pdf->download("Sinistre_#{$sinistre->id}.pdf");
+    }
+
+    public function dashboardStats()
+    {
+        return $this->dashboard();
     }
 }

@@ -40,46 +40,52 @@ Route::middleware('auth:sanctum')->group(function () {
         return response()->json($request->user());
     });
 
+    // --- Commun (tous les utilisateurs authentifiés) ---
+    Route::get('/dashboard-stats', [StatistiquesController::class, 'getDashboardData']);
+    Route::post('/sinistres', [SinistreController::class, 'store']);
+    Route::put('/sinistres/{id}', [SinistreController::class, 'update']);
+    Route::delete('/sinistres/{id}', [SinistreController::class, 'destroy']);
+
 
     // ==========================================
-    // ESPACE CLIENT
+    // ESPACE CLIENT (role:client)
     // ==========================================
-    Route::prefix('user')->group(function () {
+    Route::middleware('role:client')->prefix('client')->group(function () {
+        Route::get('/dashboard', [ClientController::class, 'dashboard']);
+        Route::get('/sinistres', [ClientController::class, 'mySinistres']);
+        Route::get('/sinistres/{id}', [ClientController::class, 'showSinistre']);
+        Route::get('/sinistres/{id}/pdf', [ClientController::class, 'downloadPDF']);
+        Route::get('/sinistres-stats', [ClientSinistreController::class, 'index']);
+        Route::get('/photos/download', [ClientSinistreController::class, 'downloadPhoto']);
+    });
+
+    // Profil Client (gardé en /user/... pour compatibilité)
+    Route::middleware('role:client')->prefix('user')->group(function () {
         Route::get('/profile', [ClientController::class, 'profile']);
         Route::put('/update-profile', [ClientController::class, 'updateProfile']);
         Route::put('/update-password', [ClientController::class, 'updatePassword']);
     });
 
-    // Sinistres (Client)
-    Route::post('/sinistres', [SinistreController::class, 'store']);
-    Route::get('/sinistres/{id}', [SinistreController::class, 'show']);
-    Route::put('/sinistres/{id}', [SinistreController::class, 'update']);
-    Route::delete('/sinistres/{id}', [SinistreController::class, 'destroy']);
-
-    // Dashboard & Stats Client
-    Route::get('/dashboard-stats', [StatistiquesController::class, 'getDashboardData']);
-    Route::get('/client/sinistres-stats', [ClientSinistreController::class, 'index']);
-    Route::get('/client/sinistres/{id}', [ClientSinistreController::class, 'show']);
-    Route::get('/client/photos/download', [ClientSinistreController::class, 'downloadPhoto']);
-    Route::get('/client/sinistres/{id}/download-pdf', [ClientSinistreController::class, 'downloadPdf']);
-
 
     // ==========================================
-    // ESPACE ADMINISTRATEUR
+    // ESPACE ADMINISTRATEUR (role:admin)
     // ==========================================
-    Route::prefix('admin')->group(function () {
+    Route::middleware('role:admin')->prefix('admin')->group(function () {
         // Statistiques & Dashboard
         Route::get('/stats', [AdminController::class, 'stats']);
-        Route::get('/monthly-stats', [AdminController::class, 'monthlyStats']);
+        Route::get('/stats-globales', [AdminController::class, 'statsGlobales']);
+        Route::get('/stats-mensuelles', [AdminController::class, 'statsMensuelles']);
         Route::get('/recent-users', [AdminController::class, 'recentUsers']);
 
         // Gestion des Sinistres
-        Route::get('/sinistres', [AdminController::class, 'index']);
-        Route::get('/sinistres/{id}', [AdminController::class, 'show']);
+        Route::get('/sinistres', [AdminController::class, 'listSinistres']);
+        Route::get('/sinistres/{id}', [AdminController::class, 'showSinistre']);
         Route::put('/sinistres/{id}/statut', [AdminController::class, 'updateStatut']);
 
         // Gestion des Utilisateurs
-        Route::get('/users', [AdminController::class, 'listUsers']);
+        Route::get('/users', [AdminController::class, 'indexUsers']);
+        Route::post('/users', [AdminController::class, 'storeUser']);
+        Route::put('/users/{id}', [AdminController::class, 'updateUser']);
         Route::delete('/users/{id}', [AdminController::class, 'deleteUser']);
         Route::post('/users/expert', [AdminController::class, 'createExpert']);
         Route::post('/users/employe', [AdminController::class, 'createEmploye']);
@@ -88,44 +94,44 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/update-password', [AdminController::class, 'updatePassword']);
         Route::put('/update-settings', [AdminController::class, 'updateSettings']);
 
-        // Liste Clients (via ClientController)
+        // Liste Clients
         Route::get('/clients', [ClientController::class, 'index']);
         Route::get('/clients/{id}', [ClientController::class, 'show']);
     });
 
 
     // ==========================================
-    // ESPACE EMPLOYÉ
+    // ESPACE EMPLOYÉ (role:employe)
     // ==========================================
-    Route::prefix('employe')->group(function () {
+    Route::middleware('role:employe')->prefix('employe')->group(function () {
         // Dashboard
-        Route::get('/stats', [EmployeController::class, 'getDashboardStats']);
+        Route::get('/stats', [EmployeController::class, 'stats']);
 
         // Clients
-        Route::get('/clients', [EmployeController::class, 'getClients']);
-        Route::get('/clients/{id}/historique', [EmployeController::class, 'getClientHistorique']);
+        Route::get('/clients', [EmployeController::class, 'listClients']);
+        Route::get('/clients/{id}/historique', [EmployeController::class, 'clientHistorique']);
 
         // Sinistres
-        Route::get('/sinistres', [EmployeController::class, 'getSinistresAValider']);
-        Route::get('/sinistre/{id}', [EmployeController::class, 'show']);
+        Route::get('/sinistres', [EmployeController::class, 'listSinistres']);
+        Route::get('/sinistre/{id}', [EmployeController::class, 'showSinistre']);
         Route::put('/sinistre/{id}/statut', [EmployeController::class, 'updateStatut']);
         Route::get('/sinistre/{id}/export-pdf', [EmployeController::class, 'exportPdf']);
     });
 
-    // Route partagée pour les sinistres "à traiter" (Admin/Employé)
-    Route::get('/sinistres-a-traiter', [SinistreController::class, 'aTraiter']);
-
 
     // ==========================================
-    // ESPACE EXPERT
+    // ESPACE EXPERT (role:expert)
     // ==========================================
-    Route::prefix('expert')->group(function () {
-        Route::get('/sinistres', [ExpertController::class, 'index']);
+    Route::middleware('role:expert')->prefix('expert')->group(function () {
+        Route::get('/sinistres', [ExpertController::class, 'myAssignments']);
+        Route::get('/sinistres/{id}', [ExpertController::class, 'showSinistre']);
         Route::get('/missions-en-cours', [ExpertController::class, 'getMissionsEnCours']);
         Route::get('/archives', [ExpertController::class, 'archives']);
         Route::get('/sinistre-details/{id}', [ExpertController::class, 'getDetails']);
 
         // Rapport d'expertise
+        Route::post('/sinistres/{id}/rapport', [ExpertController::class, 'submitReport']);
+        Route::put('/sinistres/{id}/rapport', [ExpertController::class, 'updateReport']);
         Route::post('/save-rapport', [ExpertController::class, 'storeOrUpdateRapport']);
         Route::delete('/rapports/{id}', [ExpertController::class, 'deleteRapport']);
 

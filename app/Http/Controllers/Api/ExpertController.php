@@ -227,4 +227,28 @@ if ($rapport && $rapport->maquette_path) {
         return response()->json(['message' => 'Rapport supprimé.']);
     }
 
+    /* ==================== ALIAS POUR NOUVELLES ROUTES ==================== */
+
+    public function myAssignments()
+    {
+        return $this->index();
+    }
+
+    public function showSinistre($id)
+    {
+        return $this->getDetails($id);
+    }
+
+    public function submitReport(Request $request)
+    {
+        return $this->storeOrUpdateRapport($request);
+    }
+
+    public function updateReport(Request $request, $id)
+    {
+        // On fusionne l'ID dans la requête si besoin
+        $request->merge(['sinistre_id' => $id]);
+        return $this->storeOrUpdateRapport($request);
+    }
+
 }

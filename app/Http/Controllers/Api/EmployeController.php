@@ -71,4 +71,31 @@ class EmployeController extends Controller
         $pdf = Pdf::loadView('pdf.fiche-sinistre', compact('sinistre'));
         return $pdf->download("Sinistre_{$id}.pdf");
     }
+
+    /* ==================== ALIAS POUR NOUVELLES ROUTES ==================== */
+
+    public function stats()
+    {
+        return $this->getDashboardStats();
+    }
+
+    public function listClients()
+    {
+        return $this->getClients();
+    }
+
+    public function clientHistorique($id)
+    {
+        return $this->getClientHistorique($id);
+    }
+
+    public function listSinistres()
+    {
+        return $this->getSinistresAValider();
+    }
+
+    public function showSinistre($id)
+    {
+        return $this->show($id);
+    }
 }
