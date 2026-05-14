@@ -17,7 +17,7 @@ return [
 
     'allowed_methods' => ['*'], // Plus simple d'autoriser tout pour le développement
 
-    'allowed_origins' => ['http://localhost:3000'], // Ton URL React est correcte
+    'allowed_origins' => ['http://localhost:3000', 'http://localhost:3002'], // Ton URL React est correcte
 
     'allowed_origins_patterns' => [],
 

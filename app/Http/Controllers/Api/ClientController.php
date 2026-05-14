@@ -90,13 +90,14 @@ class ClientController extends Controller
 
         $stats = [
             'total'      => Sinistre::where('user_id', $userId)->count(),
-            'en_cours'   => Sinistre::where('user_id', $userId)->where('statut', 'En cours')->count(),
-            'en_attente' => Sinistre::where('user_id', $userId)->where('statut', 'En attente')->count(),
-            'approuves'  => Sinistre::where('user_id', $userId)->where('statut', 'Approuvé')->count(),
-            'clotures'   => Sinistre::where('user_id', $userId)->where('statut', 'Clôturé')->count(),
+            'en_cours'   => Sinistre::where('user_id', $userId)->where('statut', 'en cours')->count(),
+            'en_attente' => Sinistre::where('user_id', $userId)->where('statut', 'en attente')->count(),
+            'approuves'  => Sinistre::where('user_id', $userId)->where('statut', 'valide')->count(),
+            'clotures'   => Sinistre::where('user_id', $userId)->where('statut', 'terminer')->count(),
         ];
 
         $recents = Sinistre::where('user_id', $userId)
+            ->with('photos')
             ->orderBy('created_at', 'desc')
             ->get();
 
@@ -110,6 +111,7 @@ class ClientController extends Controller
     {
         $userId = Auth::id();
         $sinistres = Sinistre::where('user_id', $userId)
+            ->with('photos')
             ->orderBy('created_at', 'desc')
             ->get();
         return response()->json($sinistres);
@@ -136,7 +138,27 @@ class ClientController extends Controller
             return response()->json(['error' => 'Accès non autorisé ou sinistre introuvable'], 404);
         }
 
-        $pdf = Pdf::loadView('pdf.sinistre', compact('sinistre'));
+        // Charger les photos en base64 pour DomPDF fiable
+        $photosData = [];
+        if ($sinistre->photos && $sinistre->photos->count() > 0) {
+            foreach ($sinistre->photos as $photo) {
+                $cleanPath = ltrim($photo->path, '/');
+                $fullPath = storage_path('app/public/' . $cleanPath);
+                if (file_exists($fullPath)) {
+                    $ext = pathinfo($fullPath, PATHINFO_EXTENSION);
+                    $photosData[] = 'data:image/' . $ext . ';base64,' . base64_encode(file_get_contents($fullPath));
+                }
+            }
+        }
+
+        $pdf = Pdf::loadView('pdf.sinistre', compact('sinistre', 'photosData'))
+            ->setPaper('a4', 'portrait')
+            ->setOptions([
+                'isHtml5ParserEnabled' => true,
+                'isRemoteEnabled' => true,
+                'defaultFont' => 'sans-serif'
+            ]);
+
         return $pdf->download("Sinistre_#{$sinistre->id}.pdf");
     }
 

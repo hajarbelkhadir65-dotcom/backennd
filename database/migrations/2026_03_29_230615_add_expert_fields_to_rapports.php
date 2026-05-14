@@ -12,14 +12,23 @@ return new class extends Migration
 public function up(): void
 {
     Schema::table('rapports_expertise', function (Blueprint $table) {
-        // Ajout de la colonne pour l'image de la maquette
-        $table->string('maquette_path')->nullable()->after('commentaires');
-        
-        // Optionnel : Colonnes pour les notes (étoiles) vues dans votre capture
-        $table->integer('score_carrosserie')->default(0);
-        $table->integer('score_moteur')->default(0);
-        $table->integer('score_interieur')->default(0);
-        $table->integer('score_essai_routier')->default(0);
+        // Ajout de colonnes en évitant les doublons (migrations rejouées)
+        if (!Schema::hasColumn('rapports_expertise', 'maquette_path')) {
+            $table->string('maquette_path')->nullable()->after('commentaires');
+        }
+
+        if (!Schema::hasColumn('rapports_expertise', 'score_carrosserie')) {
+            $table->integer('score_carrosserie')->default(0);
+        }
+        if (!Schema::hasColumn('rapports_expertise', 'score_moteur')) {
+            $table->integer('score_moteur')->default(0);
+        }
+        if (!Schema::hasColumn('rapports_expertise', 'score_interieur')) {
+            $table->integer('score_interieur')->default(0);
+        }
+        if (!Schema::hasColumn('rapports_expertise', 'score_essai_routier')) {
+            $table->integer('score_essai_routier')->default(0);
+        }
     });
 }
 

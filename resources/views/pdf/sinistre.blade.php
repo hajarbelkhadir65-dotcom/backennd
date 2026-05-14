@@ -36,6 +36,38 @@
         <p><strong>Lieu précis :</strong> {{ $sinistre->lieu_precis ?? 'Non spécifié' }}</p>
     </div>
 
+    @if(isset($photosData) && count($photosData) > 0)
+    <div class="section">
+        <div class="section-title">Album Photos (Preuves visuelles)</div>
+        <div class="photo-grid">
+            @foreach($photosData as $photoBase64)
+                <div class="photo-container">
+                    <img src="{{ $photoBase64 }}" alt="Photo preuve">
+                </div>
+            @endforeach
+        </div>
+    </div>
+    @endif
+
+    <style>
+        .photo-grid { 
+            display: flex; 
+            flex-wrap: wrap; 
+            gap: 10px; 
+            margin-top: 10px; 
+        }
+        .photo-container { 
+            flex: 1 1 45%; 
+            border: 1px solid #E2E8F0; 
+            border-radius: 5px; 
+            overflow: hidden; 
+        }
+        .photo-container img { 
+            width: 100%; 
+            height: auto; 
+        }
+    </style>
+
     <div class="footer">
         <p>Ce document est une preuve de votre déclaration effectuée sur notre plateforme en ligne.</p>
         <p>Généré le {{ date('d/m/Y H:i') }}</p>

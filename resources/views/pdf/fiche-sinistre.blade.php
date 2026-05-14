@@ -38,16 +38,17 @@
     <table>
         <tr><th>Nom complet</th><td>{{ $sinistre->client->name }}</td></tr>
         <tr><th>Coordonnées Email</th><td>{{ $sinistre->client->email }}</td></tr>
-        <tr><th>Numéro de téléphone</th><td>{{ $sinistre->client->phone ?? 'Non renseigné' }}</td></tr>
+        <tr><th>Numéro de téléphone</th><td>{{ $sinistre->client->telephone ?? 'Non renseigné' }}</td></tr>
     </table>
 
     <div class="section-title">Détails de l'Évènement</div>
     <table>
-        <tr><th>Type de sinistre</th><td>{{ $sinistre->type_accident }}</td></tr>
-        <tr><th>Date de l'accident</th><td>{{ \Carbon\Carbon::parse($sinistre->date_accident)->format('d/m/Y') }}</td></tr>
-        <tr><th>Localisation</th><td>{{ $sinistre->ville }} ({{ $sinistre->lieu_precis }})</td></tr>
-        <tr><th>Description des faits</th><td>{{ $sinistre->description }}</td></tr>
+        <tr><th>Type de sinistre</th><td>{{ $sinistre->type_accident ?? '-' }}</td></tr>
+        <tr><th>Date de l'accident</th><td>{{ !empty($sinistre->date_accident) ? \Carbon\Carbon::parse($sinistre->date_accident)->format('d/m/Y') : '-' }}</td></tr>
+        <tr><th>Localisation</th><td>{{ $sinistre->ville ?? '-' }} ({{ $sinistre->lieu_precis ?? '-' }})</td></tr>
+        <tr><th>Description des faits</th><td>{{ $sinistre->description ?? '-' }}</td></tr>
     </table>
+
 
     <div class="section-title">Commentaires de l'Agent</div>
     <table>
@@ -55,12 +56,12 @@
         <tr><th>Observations</th><td>{{ $sinistre->commentaire_agent ?? 'Aucune observation particulière.' }}</td></tr>
     </table>
 
-    @if($sinistre->photos && $sinistre->photos->count() > 0)
+    @if(!empty($photosData) && count($photosData) > 0)
         <div class="section-title">Album Photos (Preuves visuelles)</div>
         <div class="photo-grid">
-            @foreach($sinistre->photos as $photo)
+            @foreach($photosData as $photoBase64)
                 <div class="photo-container">
-                    <img src="{{ public_path('storage/' . $photo.path) }}" alt="Preuve">
+                    <img src="{{ $photoBase64 }}" alt="Preuve">
                 </div>
             @endforeach
         </div>

@@ -10,12 +10,14 @@ return new class extends Migration
     {
         Schema::create('notifications', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained()->onDelete('cascade');
-            $table->string('type');
-            $table->morphs('notifiable');
-            $table->text('data');
-            $table->timestamp('read_at')->nullable();
+            $table->unsignedBigInteger('sinistre_id');
+            $table->string('statut_annonce'); // ex: 'en attente', 'en cours', 'valide', 'rejete', 'terminer'
+            $table->boolean('is_sent')->default(false);
+            $table->timestamp('scheduled_at'); // Heure d'envoi prévue (ex: now()+5 min)
+            $table->timestamp('cancelled_at')->nullable(); // Si un employé annule avant envoi
             $table->timestamps();
+
+            $table->index(['sinistre_id', 'is_sent', 'scheduled_at']);
         });
     }
 

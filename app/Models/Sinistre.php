@@ -15,6 +15,7 @@ class Sinistre extends Model
     'heure_accident',
     'ville',
     'type_accident',
+    'expert_id',
     'description',
     'lieu_precis', // Doit être ici
     'latitude',    // Doit être ici
@@ -33,8 +34,10 @@ class Sinistre extends Model
      * Un sinistre est traité par un expert (Expert)
      */
     public function expert() {
-        return $this->belongsTo(Expert::class, 'expert_id');
+        // expert_id référence directement une entrée dans la table users (role=expert)
+        return $this->belongsTo(User::class, 'expert_id');
     }
+
 
     /**
      * Un sinistre peut avoir plusieurs photos

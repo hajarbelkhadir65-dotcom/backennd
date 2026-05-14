@@ -32,7 +32,7 @@ return new class extends Migration
         // --- Gestion Expert & Statut ---
         $table->foreignId('expert_id')->nullable()->constrained('experts');
 
-        $table->string('statut')->default('En cours'); 
+        $table->string('statut')->default('en cours'); 
 
         $table->timestamps();
     });

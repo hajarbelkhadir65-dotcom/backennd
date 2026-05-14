@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\EmployeController;
 use App\Http\Controllers\Api\ClientController;
 use App\Http\Controllers\Api\ExpertController;
 
+
 /*
 |--------------------------------------------------------------------------
 | API Routes
@@ -26,7 +27,13 @@ use App\Http\Controllers\Api\ExpertController;
 // ==========================================
 Route::post('/login', [LoginController::class, 'login'])->name('login');
 Route::post('/register', [AuthController::class, 'register']);
-Route::post('/chat', [ChatController::class, 'sendMessage']);
+Route::post('/chat', [ChatController::class, 'sendMessage'])
+    ->middleware(['auth:sanctum']);
+
+
+
+
+
 
 
 // ==========================================
@@ -45,6 +52,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/sinistres', [SinistreController::class, 'store']);
     Route::put('/sinistres/{id}', [SinistreController::class, 'update']);
     Route::delete('/sinistres/{id}', [SinistreController::class, 'destroy']);
+    Route::get('/photos/download', [ClientSinistreController::class, 'downloadPhoto']);
 
 
     // ==========================================
@@ -56,7 +64,6 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/sinistres/{id}', [ClientController::class, 'showSinistre']);
         Route::get('/sinistres/{id}/pdf', [ClientController::class, 'downloadPDF']);
         Route::get('/sinistres-stats', [ClientSinistreController::class, 'index']);
-        Route::get('/photos/download', [ClientSinistreController::class, 'downloadPhoto']);
     });
 
     // Profil Client (gardé en /user/... pour compatibilité)
@@ -111,8 +118,12 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/clients', [EmployeController::class, 'listClients']);
         Route::get('/clients/{id}/historique', [EmployeController::class, 'clientHistorique']);
 
-        // Sinistres
-        Route::get('/sinistres', [EmployeController::class, 'listSinistres']);
+        Route::get('/experts', [EmployeController::class, 'getExperts']);  // Dropdown assignation
+        
+        // Sinistres à assigner (NULL expert_id + En attente)
+        Route::get('/sinistres-a-assigner', [EmployeController::class, 'sinistresAassigner']);
+        Route::put('/sinistres/{id}/assign-expert', [EmployeController::class, 'assignExpert']);
+        
         Route::get('/sinistre/{id}', [EmployeController::class, 'showSinistre']);
         Route::put('/sinistre/{id}/statut', [EmployeController::class, 'updateStatut']);
         Route::get('/sinistre/{id}/export-pdf', [EmployeController::class, 'exportPdf']);
@@ -137,6 +148,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
         // PDF
         Route::get('/generate-pdf/{id}', [ExpertController::class, 'generatePdf']);
+     
     });
+
 
 });

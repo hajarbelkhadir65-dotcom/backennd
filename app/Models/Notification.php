@@ -3,15 +3,30 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Notifications\DatabaseNotification;
 
-class Notification extends DatabaseNotification
+use App\Models\Sinistre;
+
+
+class Notification extends Model
 {
-    protected $fillable = ['user_id', 'type', 'data', 'read_at'];
+    protected $fillable = [
+        'sinistre_id',
+        'statut_annonce',
+        'is_sent',
+        'scheduled_at',
+        'cancelled_at',
+    ];
 
-    public function user()
+    protected $casts = [
+        'is_sent' => 'boolean',
+        'scheduled_at' => 'datetime',
+        'cancelled_at' => 'datetime',
+    ];
+
+    public function sinistre()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(Sinistre::class, 'sinistre_id');
     }
 }
+
 

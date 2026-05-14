@@ -17,9 +17,19 @@
         .box { display: inline-block; width: 10px; height: 10px; border: 1px solid #000; margin-right: 5px; vertical-align: middle; }
         
         .maquette-box { text-align: center; padding: 10px; border: 1px solid #ccc; margin-top: 10px; }
-        .photo-gallery { margin-top: 10px; }
-        .photo-item { display: inline-block; width: 48%; margin-bottom: 10px; text-align: center; }
-        .photo-item img { width: 100%; border: 1px solid #ddd; }
+        .photo-gallery { margin-top: 20px; width: 100%; clear: both; }
+.photo-item { 
+    width: 45%; 
+    margin: 2%; 
+    float: left; /* Utiliser float est souvent plus stable avec DomPDF */
+    text-align: center; 
+}
+.photo-item img { 
+    max-width: 100%; 
+    height: 200px; /* Force une hauteur fixe pour l'uniformité */
+    object-fit: cover; 
+    border: 1px solid #ddd; 
+}
         .footer { position: fixed; bottom: 0; width: 100%; text-align: center; font-size: 8px; border-top: 1px solid #ccc; padding-top: 5px; }
     </style>
 </head>
@@ -32,7 +42,7 @@
             </td>
             <td style="text-align: right;">
                 <h2 style="color: #0055a4; margin: 0;">RAPPORT D'EXPERTISE TECHNIQUE</h2>
-                <p>N° Sinistre : <strong>{{ $sinistre->numero_sinistre }}</strong></p>
+                <p>N° Sinistre : <strong>{{ $sinistre->id }}</strong></p>
             </td>
         </tr>
     </table>
@@ -41,19 +51,19 @@
     <table class="info-table">
         <tr>
             <td class="label">Assuré</td>
-            <td>{{ $sinistre->client->name }}</td>
+            <td>{{ optional($sinistre->client)->name ?? '-' }}</td>
             <td class="label">N° Police</td>
-            <td><strong>{{ $sinistre->client->num_police ?? 'Non renseigné' }}</strong></td>
+            <td><strong>{{ optional($sinistre->client->client)->num_police ?? 'Non renseigné' }}</strong></td>
         </tr>
         <tr>
             <td class="label">Véhicule</td>
-            <td>{{ $rapport->marque_modele }}</td>
-            <td class="label">Immat</td>
-            <td>{{ $rapport->immatriculation }}</td>
+            <td>{{ $rapport->marque_modele ?? '-' }}</td>
+            <td class="label">Immatriculation</td>
+            <td>{{ $rapport->immatriculation ?? '-' }}</td>
         </tr>
         <tr>
             <td class="label">N° Châssis</td>
-            <td colspan="3">{{ $rapport->vin }}</td>
+            <td colspan="3">{{ $rapport->vin ?? '-' }}</td>
         </tr>
     </table>
 
@@ -133,7 +143,7 @@
     </table>
 
     <div class="footer">
-        Document confidentiel SANLAM - Généré par {{ $expertName }} (ID: {{ Auth::id() }})
+        Document confidentiel SANLAM - Généré par {{ $expertName }} (ID: {{ $expertId }})
     </div>
 
 </body>

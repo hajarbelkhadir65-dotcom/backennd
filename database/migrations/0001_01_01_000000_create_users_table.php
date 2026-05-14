@@ -10,15 +10,16 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
-$table->string('name');
-            $table->string('role')->default('client'); // admin, employe, expert, client
-            
+            $table->string('name');
+
+            // admin, employe, expert, client
+            $table->string('role')->default('client');
+
             // Informations de contact et sécurité
-            $table->string('email')->unique(); // Obligatoire pour la récupération de compte
+            $table->string('email')->unique();
             $table->string('telephone')->nullable();
             $table->string('password');
-            $table->string('role')->default('client'); // admin, employe, expert, client
-            
+
             $table->rememberToken();
             $table->timestamps();
         });

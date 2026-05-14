@@ -11,10 +11,12 @@ return new class extends Migration
      */
     public function up(): void
 {
-    Schema::table('rapports_expertise', function (Blueprint $table) {
-        // On ajoute la colonne pour stocker le nom du véhicule identifié
-        $table->string('marque_modele')->nullable()->after('expert_id');
-    });
+        Schema::table('rapports_expertise', function (Blueprint $table) {
+            // Évite l'erreur "Duplicate column name" si la colonne existe déjà.
+            if (!Schema::hasColumn('rapports_expertise', 'marque_modele')) {
+                $table->string('marque_modele')->nullable()->after('expert_id');
+            }
+        });
 }
 
     /**

@@ -26,10 +26,10 @@ class StatistiquesController extends Controller
                 'stats' => [
                     'total'      => $userSinistres->count(),
                     // Utilisation des labels exacts de la base de données
-                    'en_cours'   => $userSinistres->where('statut', 'E cours')->count(),
+                    'en_cours'   => $userSinistres->where('statut', 'en cours')->count(),
                     'en_attente' => $userSinistres->where('statut', 'en attente')->count(),
                     'approuves'  => $userSinistres->where('statut', 'valide')->count(), 
-                    'clotures'   => $userSinistres->where('statut', 'termine')->count(),
+                    'clotures'   => $userSinistres->where('statut', 'terminer')->count(),
                     'rejetes'    => $userSinistres->where('statut', 'rejete')->count(),
                 ],
                 'recents' => $userSinistres->sortByDesc('created_at')->take(10)->values()

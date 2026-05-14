@@ -26,7 +26,7 @@ class AdminController extends Controller
         return response()->json([
             // On utilise les noms exacts attendus par ton React
             'total_users'      => User::where('role', 'client')->count(),
-            'active_sinistres' => Sinistre::where('statut', 'En cours')->count(),
+            'active_sinistres' => Sinistre::where('statut', 'en cours')->count(),
             'resolution_rate'  => 85, // Exemple statique ou calculé
             'avg_time'         => 3,  // Exemple statique
         ], 200);
