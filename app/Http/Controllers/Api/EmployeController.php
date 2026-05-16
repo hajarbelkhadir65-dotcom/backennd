@@ -123,14 +123,98 @@ class EmployeController extends Controller
     }
 
 
-   public function exportPdf($id)
+    public function exportRapportPdf($id)
+    {
+        try {
+            $sinistre = Sinistre::with(['client', 'rapport', 'expert'])->findOrFail($id);
+
+            $statut = strtolower((string) $sinistre->statut);
+            if ($statut !== 'valide' && $statut !== 'termine') {
+                return response()->json([
+                    'error' => 'unauthorized_status',
+                    'message' => "Le rapport n'est disponible que pour les sinistres validés ou terminés.",
+                ], 403);
+            }
+
+            $rapport = $sinistre->rapport;
+            if (!$rapport) {
+                return response()->json([
+                    'error' => 'rapport_missing',
+                    'message' => 'Aucun rapport d’expertise trouvé pour ce sinistre.',
+                ], 404);
+            }
+
+            // Logo (base64)
+            $logoBase64 = null;
+            $logoPath = public_path('images/logo.png');
+            if (file_exists($logoPath) && is_readable($logoPath)) {
+                $logoBase64 = 'data:image/png;base64,' . base64_encode(file_get_contents($logoPath));
+            }
+
+            // Maquette (base64)
+            $maquetteBase64 = null;
+            if ($rapport->maquette_path) {
+                $mFullPath = storage_path('app/public/' . ltrim($rapport->maquette_path, '/'));
+                if (file_exists($mFullPath) && is_readable($mFullPath)) {
+                    $mExt = strtolower(pathinfo($mFullPath, PATHINFO_EXTENSION));
+                    $maquetteBase64 = 'data:image/' . $mExt . ';base64,' . base64_encode(file_get_contents($mFullPath));
+                }
+            }
+
+            // Photos rapport (base64)
+            $photosData = [];
+            $expertPhotos = $rapport->expert_photos ?? [];
+
+            // La vue consomme $photosData, on privilégie expert_photos puis fallback sur photos du sinistre
+            $allPaths = !empty($expertPhotos) ? $expertPhotos : ($sinistre->photos ? $sinistre->photos->pluck('path')->toArray() : []);
+
+            foreach (array_slice($allPaths, 0, 10) as $path) {
+                $fullPath = storage_path('app/public/' . ltrim($path, '/'));
+                if (file_exists($fullPath) && is_readable($fullPath)) {
+                    $ext = strtolower(pathinfo($fullPath, PATHINFO_EXTENSION));
+                    $photosData[] = 'data:image/' . $ext . ';base64,' . base64_encode(file_get_contents($fullPath));
+                }
+            }
+
+            // Données expert (pour la vue)
+            $expertName = optional($sinistre->expert)->name ?? 'Expert SANLAM';
+            $expertId = optional($sinistre->expert)->id ?? 0;
+
+            $pdf = Pdf::loadView('pdf.rapport', compact(
+                'sinistre',
+                'rapport',
+                'maquetteBase64',
+                'photosData',
+                'expertName',
+                'expertId',
+                'logoBase64'
+            ))
+                ->setPaper('a4', 'portrait')
+                ->setOptions([
+                    'isHtml5ParserEnabled' => true,
+                    'isRemoteEnabled' => true,
+                    'defaultFont' => 'sans-serif',
+                ]);
+
+            return $pdf->download("Rapport_Expertise_SIN_{$id}.pdf");
+        } catch (\Throwable $e) {
+            return response()->json([
+                'error' => 'exportRapportPdf_failed',
+                'message' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    public function exportPdf($id)
 {
     try {
         $sinistre = Sinistre::with(['client', 'photos'])->findOrFail($id);
         $photosData = [];
 
+
         if ($sinistre->photos) {
             foreach ($sinistre->photos as $photo) {
+
                 // Utilisation de storage_path pour pointer au bon endroit
                 $fullPath = storage_path('app/public/' . $photo->path);
                 

@@ -127,6 +127,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/sinistre/{id}', [EmployeController::class, 'showSinistre']);
         Route::put('/sinistre/{id}/statut', [EmployeController::class, 'updateStatut']);
         Route::get('/sinistre/{id}/export-pdf', [EmployeController::class, 'exportPdf']);
+// Dans votre fichier routes/api.php
+        Route::get('/sinistre/{id}/export-rapport', [EmployeController::class, 'exportRapportPdf']);
     });
 
 
