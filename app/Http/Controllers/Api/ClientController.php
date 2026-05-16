@@ -20,28 +20,28 @@ class ClientController extends Controller
     }
 
     // Mettre à jour les informations du profil
-   public function updateProfile(Request $request)
-{
-    $user = $request->user();
+    public function updateProfile(Request $request)
+    {
+        $user = $request->user();
 
-    $request->validate([
-        'nom' => 'required|string|max:255', // Ce que React envoie
-        'telephone' => 'nullable|string|max:20',
-        'email' => 'required|email|unique:users,email,' . $user->id,
-    ]);
+        $request->validate([
+            'nom' => 'required|string|max:255', // Ce que React envoie
+            'telephone' => 'nullable|string|max:20',
+            'email' => 'required|email|unique:users,email,' . $user->id,
+        ]);
 
-    // ICI : On dit à Laravel de mettre 'nom' dans la colonne 'name'
-    $user->update([
-        'name'      => $request->nom, // <--- Correction ici
-        'telephone' => $request->telephone,
-        'email'     => $request->email,
-    ]);
+        $user->update([
+            'name'      => $request->nom,
+            'telephone' => $request->telephone,
+            'email'     => $request->email,
+        ]);
 
-    return response()->json([
-        'message' => 'Profil mis à jour avec succès',
-        'user' => $user
-    ]);
-}
+        return response()->json([
+            'message' => 'Profil mis à jour avec succès',
+            'user' => $user,
+        ]);
+    }
+
     // Changer le mot de passe
     public function updatePassword(Request $request)
     {
@@ -50,6 +50,7 @@ class ClientController extends Controller
         $request->validate([
             'currentPassword' => 'required',
             'newPassword' => 'required|min:8',
+            'confirmPassword' => 'required|same:newPassword',
         ]);
 
         // Vérifier si l'ancien mot de passe est correct
@@ -59,11 +60,12 @@ class ClientController extends Controller
 
         // Mettre à jour
         $user->update([
-            'password' => Hash::make($request->newPassword)
+            'password' => Hash::make($request->newPassword),
         ]);
 
         return response()->json(['message' => 'Mot de passe modifié avec succès']);
     }
+
 
     // --- Tes méthodes existantes ---
 
