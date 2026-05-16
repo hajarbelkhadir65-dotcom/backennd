@@ -69,22 +69,7 @@ class AdminController extends Controller
     /**
      * Mettre à jour le statut du sinistre
      */
-    public function updateStatut(Request $request, $id)
-    {
-        try {
-            $sinistre = Sinistre::findOrFail($id);
-            $sinistre->update([
-                'statut' => $request->input('statut')
-            ]);
-
-            return response()->json([
-                'status'  => 'success',
-                'data'    => $sinistre
-            ], 200);
-        } catch (Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500);
-        }
-    }
+   
 
     // --- SECTION UTILISATEURS (Pour corriger ta liste vide) ---
 

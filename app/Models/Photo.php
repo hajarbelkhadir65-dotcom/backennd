@@ -14,7 +14,8 @@ class Photo extends Model
     }
 
     public function getUrlAttribute(): string
-    {
-        return Storage::disk('public')->url($this->path);
-    }
+{
+    // asset() génère l'URL complète avec http://votre-domaine.com/
+    return asset('storage/' . $this->path);
+}
 }

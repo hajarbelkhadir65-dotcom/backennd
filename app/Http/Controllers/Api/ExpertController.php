@@ -111,42 +111,19 @@ public function getMissionsEnCours()
 
      */
 
-    public function getDetails($id)
+public function getDetails($id)
+{
+    // On charge les relations nécessaires
+    $sinistre = Sinistre::with(['client', 'rapport', 'photos'])->findOrFail($id);
 
-    {
+    // Transformer les photos pour envoyer l'URL complète vers le Frontend
+    $sinistre->photos->each(function ($photo) {
+        // asset() génère : http://votre-domaine.com/storage/le-chemin-du-fichier.jpg
+        $photo->url = asset('storage/' . $photo->path);
+    });
 
-$sinistre = Sinistre::with(['client', 'rapport', 'photos'])->findOrFail($id);
-
-
-
-        if (!$sinistre) {
-
-            return response()->json(['message' => 'Dossier introuvable'], 404);
-
-        }
-
-
-
-$sinistre->load('photos');
-
-   
-
-// S’assurer que l’API renvoie les URLs calculées (Photo::getUrlAttribute) pour éviter un problème de baseURL côté frontend
-
-$sinistre->photos->each(function ($photo) {
-
-    $photo->append('url');
-
-});
-
-
-
-return response()->json($sinistre);
-
-    }
-
-
-
+    return response()->json($sinistre);
+}
     /**
 
      * Archives
